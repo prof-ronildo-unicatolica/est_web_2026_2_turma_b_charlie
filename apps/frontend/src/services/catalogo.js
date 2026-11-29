@@ -95,3 +95,11 @@ export const avaliacaoService = {
   obterResumoHotel: (hotelId) => api.get(`/avaliacoes/hotel/${hotelId}/resumo`).then((r) => r.data),
   obterPorReserva: (reservaId) => api.get(`/avaliacoes/reserva/${reservaId}`).then((r) => r.data),
 }
+
+export const auditoriaService = {
+  listar: (filtros = {}, pagination = {}) => {
+    const params = { ...pagination, ...filtros }
+    return api.get('/admin/auditoria', { params }).then((r) => r.data)
+  },
+  listarTiposEventos: () => api.get('/admin/auditoria/tipos-eventos').then((r) => r.data),
+}
