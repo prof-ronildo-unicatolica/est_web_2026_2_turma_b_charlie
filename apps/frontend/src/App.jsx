@@ -11,6 +11,9 @@ import AdminQuartosPage     from './pages/admin/AdminQuartosPage'
 import BuscaHoteisPage  from './pages/BuscaHoteisPage'  
 import HotelDetalhesPage from './pages/HotelDetalhesPage' 
 import MinhasReservasPage from './pages/MinhasReservasPage'
+import AdminTarifasPage   from './pages/admin/AdminTarifasPage'
+import AdminServicosPage  from './pages/admin/AdminServicosPage'
+import AdminAuditoriaPage from './pages/admin/AdminAuditoriaPage'
 
 
 function Navbar() {
@@ -70,6 +73,10 @@ function Navbar() {
                   <li><Link className="dropdown-item" to="/admin/comodidades">Comodidades</Link></li>
                   <li><hr className="dropdown-divider" /></li>
                   <li><Link className="dropdown-item fw-bold text-primary" to="/admin/quartos">Quartos & Catálogo</Link></li>
+                  <li><Link className="dropdown-item" to="/admin/tarifas">Tarifas de Temporada</Link></li>
+                  <li><Link className="dropdown-item" to="/admin/servicos">Serviços Adicionais</Link></li>
+                  <li><hr className="dropdown-divider" /></li>
+                  <li><Link className="dropdown-item text-danger fw-semibold" to="/admin/auditoria">Trilha de Auditoria (Mongo)</Link></li>
                 </ul>
               </div>
             )}
@@ -134,6 +141,18 @@ export default function App() {
             <Route
               path="/admin/quartos"
               element={<AdminRoute><AdminQuartosPage /></AdminRoute>}
+            />
+            <Route
+            path="/admin/tarifas"
+            element={<AdminRoute><AdminTarifasPage /></AdminRoute>}
+            />
+            <Route
+            path="/admin/servicos"
+            element={<AdminRoute><AdminServicosPage /></AdminRoute>}
+            />
+            <Route
+            path="/admin/auditoria"
+            element={<AdminRoute><AdminAuditoriaPage /></AdminRoute>}
             />
           </Routes>
         </main>
