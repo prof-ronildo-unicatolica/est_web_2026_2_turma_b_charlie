@@ -183,7 +183,17 @@ async def criar_reserva(
         "valor_total": reserva.valor_total,
         "tipo_tarifa": reserva.tipo_tarifa,
     }
-    await publish_event(FILA_SOLICITACOES, evento)
+
+    publicado = await publish_event(FILA_SOLICITACOES, evento)
+
+    if not publicado:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=(
+                "O serviço de processamento de reservas está temporariamente indisponível. "
+                "Sua solicitação não pôde ser enfileirada. Tente novamente em alguns instantes."
+            ),
+        )
 
     return ReservaAceitaSchema(
         id=reserva.id,
