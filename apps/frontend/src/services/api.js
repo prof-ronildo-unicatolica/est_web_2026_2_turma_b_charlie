@@ -22,6 +22,10 @@ api.interceptors.response.use(
       localStorage.removeItem('access_token')
       localStorage.removeItem('user_profile')
       if (window.location.pathname !== '/login') {
+        // ── SPRINT 11: Aviso de sessão expirada antes do redirect ──
+        window.alert(
+          '⚠️ Sua sessão expirou ou você não está autenticado.\n\nVocê será redirecionado para a página de login.'
+        )
         window.location.href = '/login'
       }
     }
