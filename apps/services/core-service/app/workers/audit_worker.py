@@ -1,16 +1,23 @@
 import asyncio
 import json
+import logging
 from datetime import datetime
 import aio_pika
 from motor.motor_asyncio import AsyncIOMotorClient
 from app.core.config import settings
+
+logger = logging.getLogger(__name__)
+
+FILA_AUDITORIA = "audit.logs"
+BACKOFF_INICIAL = 2   # segundos
+BACKOFF_MAXIMO = 60   # segundos
 
 async def process_message(message: aio_pika.IncomingMessage):
     async with message.process():
         try:
             # Carrega os dados da mensagem
             data = json.loads(message.body.decode("utf-8"))
-            print(f"[Worker] Mensagem recebida: {data}")
+            logger.info("[Worker] Mensagem recebida: %s", data)
 
             # Conecta ao MongoDB
             mongo_client = AsyncIOMotorClient(settings.MONGODB_URL)
@@ -23,32 +30,40 @@ async def process_message(message: aio_pika.IncomingMessage):
                 "timestamp": datetime.utcnow().isoformat()
             }
             await collection.insert_one(log_document)
-            print(f"[Worker] Log registrado com sucesso no MongoDB!")
+            logger.info("[Worker] Log registrado com sucesso no MongoDB.")
 
-        except Exception as e:
-            print(f"[Worker] Erro ao processar mensagem: {str(e)}")
+        except Exception as exc:
+            logger.exception("[Worker] Erro ao processar mensagem: %s", exc)
 
 async def main():
-    print(f"[Worker] Conectando ao RabbitMQ: {settings.RABBITMQ_URL}")
-    connection = await aio_pika.connect_robust(settings.RABBITMQ_URL)
-    
-    async with connection:
-        channel = await connection.channel()
-        
-        # Define prefetch count para balancear carga
-        await channel.set_qos(prefetch_count=10)
-        
-        # Declara a fila de auditoria
-        queue = await channel.declare_queue("audit.logs", durable=True)
-        
-        print("[Worker] Aguardando mensagens na fila 'audit.logs'...")
-        await queue.consume(process_message)
-        
-        # Mantem o loop rodando indefinitivamente
-        await asyncio.Future()
+    backoff = BACKOFF_INICIAL
+
+    while True:
+        try:
+            logger.info("[Worker] Conectando ao RabbitMQ: %s", settings.RABBITMQ_URL)
+            connection = await aio_pika.connect_robust(settings.RABBITMQ_URL, timeout=10)
+
+            async with connection:
+                backoff = BACKOFF_INICIAL  # reseta o backoff após conexão bem-sucedida
+                channel = await connection.channel()
+                await channel.set_qos(prefetch_count=10)
+                queue = await channel.declare_queue(FILA_AUDITORIA, durable=True)
+                logger.info("[Worker] Aguardando mensagens na fila '%s'...", FILA_AUDITORIA)
+                await queue.consume(process_message)
+                await asyncio.Future()  # mantém o worker vivo indefinidamente
+
+        except Exception as exc:
+            logger.warning(
+                "[Worker] Conexão perdida: %s. Reconectando em %ds...",
+                exc,
+                backoff,
+            )
+            await asyncio.sleep(backoff)
+            backoff = min(backoff * 2, BACKOFF_MAXIMO)  # backoff exponencial
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     try:
         asyncio.run(main())
     except KeyboardInterrupt:
-        print("[Worker] Parado pelo usuario.")
+        logger.info("[Worker] Parado pelo usuário.")
