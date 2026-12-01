@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import PaginationControls from '../components/PaginationControls'
 import { avaliacaoService, reservaService } from '../services/catalogo'
+import ReservaSkeleton from '../components/ReservaSkeleton'
 
 const PAGE_SIZE = 20
 
@@ -240,12 +241,7 @@ export default function MinhasReservasPage() {
       </div>
 
       {/* skeleton */}
-      {carregando && (
-        <div className="text-center py-5">
-          <div className="spinner-border text-primary mb-3" role="status" />
-          <p className="text-muted">Carregando histórico de reservas...</p>
-        </div>
-      )}
+      {carregando && <ReservaSkeleton count={3} />}
 
       {/* empty state */}
       {!carregando && reservas.length === 0 && (

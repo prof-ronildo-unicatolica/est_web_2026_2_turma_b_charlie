@@ -1,4 +1,106 @@
-/* 
-  Arquivo CSS para personalizacao propria dos alunos.
-  Adicione suas regras CSS personalizadas aqui!
-*/
+/* Responsividade Mobile-First */
+
+/* Navbar: empilha botões do usuário em telas muito pequenas */
+@media (max-width: 576px) {
+  .navbar .d-flex.align-items-center.gap-2 {
+    flex-wrap: wrap;
+    gap: 0.5rem !important;
+  }
+
+  .navbar-brand span.fs-4 {
+    font-size: 1.1rem !important;
+  }
+}
+
+/* Painel de Busca: formulário de filtros */
+@media (max-width: 768px) {
+  /* Garante que inputs de número não fiquem muito estreitos */
+  .form-control[type="number"] {
+    min-width: 70px;
+  }
+
+  /* Cards de hotel: imagem em full-width em mobile */
+  .card-img-top {
+    height: 160px !important;
+    object-fit: cover;
+  }
+}
+
+/* Cards de Reservas: layout adaptado para mobile */
+@media (max-width: 576px) {
+  /* Empilha as datas verticalmente */
+  .reserva-datas-row {
+    flex-direction: column !important;
+    gap: 0.5rem;
+  }
+
+  /* Botões de ação das reservas: ocupa largura total */
+  .reserva-acoes {
+    flex-direction: column !important;
+    width: 100%;
+  }
+
+  .reserva-acoes .btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* Checkout: formulário de cotação */
+@media (max-width: 768px) {
+  /* Garantir que o card de cotação não transborde */
+  .checkout-cotacao-card {
+    padding: 1rem !important;
+  }
+
+  /* Tabela de breakdown de diárias: scroll horizontal em mobile */
+  .cotacao-breakdown {
+    overflow-x: auto;
+  }
+}
+
+/* Detalhes do Hotel: banner em mobile */
+@media (max-width: 768px) {
+  .hotel-banner .row.g-0 {
+    flex-direction: column;
+  }
+
+  .hotel-banner .col-md-5,
+  .hotel-banner .col-md-7 {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 100% !important;
+  }
+
+  .hotel-banner img {
+    min-height: 200px !important;
+    max-height: 240px;
+  }
+}
+
+/* Skeletons: animação mais suave */
+.placeholder-glow .placeholder {
+  animation: placeholder-glow 1.5s ease-in-out infinite;
+  border-radius: 0.25rem;
+}
+
+/* Hover suave nos cards de hotel  */
+.hover-shadow {
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.hover-shadow:hover {
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12) !important;
+  transform: translateY(-2px);
+}
+
+/* Texto truncado em células de tabela mobile */
+@media (max-width: 576px) {
+  .text-truncate-mobile {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: inline-block;
+  }
+}
