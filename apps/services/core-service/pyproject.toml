@@ -25,6 +25,7 @@ pyjwt = "^2.8.0"
 ruff = "^0.3.0"
 pytest = "^8.0.0"
 httpx = "^0.27.0"
+pytest-cov = "^7.1.0"
 
 [build-system]
 requires = ["poetry-core"]
@@ -32,3 +33,15 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+
+[tool.coverage.run]
+source = ["app"]
+omit = [
+    "app/models/*",
+    "app/core/seed_mongo.py",
+    "*/__init__.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
