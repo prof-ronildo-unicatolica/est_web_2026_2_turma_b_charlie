@@ -37,19 +37,32 @@ async def lifespan(app: FastAPI):
 
     yield
 
+TAGS_METADATA = [
+    {"name": "Autenticação & Autorização", "description": "Registro, login JWT e validação de perfil/RBAC."},
+    {"name": "Busca Pública", "description": "Catálogo desnormalizado no MongoDB com filtros de capacidade e GeoJSON (CQRS)."},
+    {"name": "Cidades", "description": "Consulta pública de cidades atendidas pela rede."},
+    {"name": "Hoteis", "description": "Consulta pública de hotéis e detalhes de quartos."},
+    {"name": "Precificação & Reservas (Sprint 5)", "description": "Motor de cotação financeira e CRUD admin de tarifas/serviços."},
+    {"name": "Painel de Reservas, Hóspede & Políticas", "description": "Criação assíncrona (202/503), listagem, voucher e cancelamento RFO10/RFO11."},
+    {"name": "Avaliações de Estadias", "description": "Avaliações verificadas (RFO12) e média do hotel."},
+    {"name": "Admin — Cidades", "description": "Gestão administrativa de cidades e limites GeoJSON."},
+    {"name": "Admin — Hotéis", "description": "Gestão administrativa de hotéis e vínculo de comodidades."},
+    {"name": "Admin — Comodidades", "description": "Gestão administrativa de comodidades."},
+    {"name": "Admin — Quartos & Catálogo", "description": "Gestão de quartos e rebuild da projeção CQRS no MongoDB."},
+    {"name": "Admin — Auditoria (UC11)", "description": "Leitura da trilha de auditoria e eventos operacionais no MongoDB."},
+]
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
+    description=(
+        "API oficial do Sistema de Reservas da Rede Hoteleira (Estágio II — Turma B · Charlie). "
+        "Arquitetura híbrida com PostgreSQL (escrita/transacional), MongoDB (leitura CQRS + auditoria) "
+        "e RabbitMQ (processamento assíncrono)."
+    ),
+    version="1.0.0",
+    openapi_tags=TAGS_METADATA,
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
     lifespan=lifespan,
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_allowed_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
 )
 
 app.include_router(health_router, prefix=settings.API_V1_STR)
