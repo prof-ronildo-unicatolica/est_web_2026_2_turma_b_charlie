@@ -9,10 +9,10 @@ from sqlalchemy.pool import StaticPool
 
 from app.core.database import get_db, get_mongo_db
 from app.main import app
-# Register relationship targets before creating shared metadata.
-from app.models.avaliacao import Avaliacao as _Avaliacao
-from app.models.tutorial import Base
 
+# Register relationship targets before creating shared metadata.
+from app.models.avaliacao import Avaliacao as _Avaliacao  # noqa: F401
+from app.models.tutorial import Base
 
 engine = create_engine(
     "sqlite://",
@@ -42,12 +42,15 @@ def db_session():
 def mongo_db():
     database = MagicMock()
     collection = MagicMock()
+    collection.count_documents = AsyncMock(return_value=0)
     collection.create_index = AsyncMock()
     collection.replace_one = AsyncMock()
     collection.delete_one = AsyncMock()
 
     cursor = MagicMock()
     cursor.sort.return_value = cursor
+    cursor.skip.return_value = cursor
+    cursor.limit.return_value = cursor
     cursor.to_list = AsyncMock(return_value=[])
     collection.find.return_value = cursor
 

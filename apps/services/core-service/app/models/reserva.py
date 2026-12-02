@@ -1,13 +1,23 @@
 import uuid
 from datetime import date, datetime
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
-from sqlalchemy import DateTime, Float, ForeignKey, Integer, JSON, String, Boolean, Column
+from sqlalchemy import (
+    JSON,
+    DateTime,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.tutorial import Base
 
+if TYPE_CHECKING:
+    from app.models.hotel import Quarto
+    from app.models.usuario import Usuario
 
 class Reserva(Base):
     __tablename__ = "reservas"

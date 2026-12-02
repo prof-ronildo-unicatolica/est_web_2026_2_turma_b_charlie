@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from sqlalchemy import (
     CheckConstraint,
@@ -14,6 +14,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.tutorial import Base
 
+if TYPE_CHECKING:
+    from app.models.hotel import Hotel
+    from app.models.reserva import Reserva
+    from app.models.usuario import Usuario
 
 class Avaliacao(Base):
     """Avaliação de uma estadia concluída por um hóspede."""

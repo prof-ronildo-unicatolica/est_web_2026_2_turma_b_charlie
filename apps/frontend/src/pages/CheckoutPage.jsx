@@ -31,7 +31,7 @@ export default function CheckoutPage() {
   const [cotacao, setCotacao] = useState(null)
   const [calculando, setCalculando] = useState(false)
   const [erroCotacao, setErroCotacao] = useState('')
-  const [sucessoMsg, setSucessoMsg] = useState('')
+  const [sucessoMsg] = useState('')
 
   const [reservaId, setReservaId] = useState(null)
   const [reservaStatus, setReservaStatus] = useState(null) 
@@ -154,7 +154,7 @@ export default function CheckoutPage() {
 
       const aceita = await reservaService.criar(payload)
       setReservaId(aceita.id)
-      setEtapa('processando')
+      setReservaStatus('Pendente')
     } catch (err) {
       const msgErro = err.response?.data?.detail || 'Erro ao enviar solicitação de reserva.'
       setErroCotacao(msgErro)

@@ -1,13 +1,12 @@
 import logging
 import uuid
 from datetime import date
-from typing import Dict, List, Optional
+from typing import List
 
 from fastapi import HTTPException, status
 from motor.motor_asyncio import AsyncIOMotorDatabase
 from sqlalchemy.orm import Session
 
-from app.models.reserva import Reserva
 from app.models.usuario import Usuario
 from app.repositories.avaliacao_repository import AvaliacaoRepository
 from app.repositories.reserva_repository import ReservaRepository

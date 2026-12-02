@@ -5,7 +5,11 @@ from app.api.deps import get_current_admin, get_current_user
 from app.core.database import get_db
 from app.models.usuario import Usuario
 from app.schemas.usuario import LoginRequest, Token, UsuarioCreate, UsuarioPublic
-from app.services.auth_service import AuthService, CredenciaisInvalidasError, EmailJaCadastradoError
+from app.services.auth_service import (
+    AuthService,
+    CredenciaisInvalidasError,
+    EmailJaCadastradoError,
+)
 
 router = APIRouter(prefix="/auth", tags=["Autenticação & Autorização"])
 

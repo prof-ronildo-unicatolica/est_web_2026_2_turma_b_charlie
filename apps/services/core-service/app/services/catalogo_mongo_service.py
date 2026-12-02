@@ -7,8 +7,8 @@ from motor.motor_asyncio import AsyncIOMotorDatabase
 from sqlalchemy.orm import Session
 
 from app.models.hotel import Hotel
-from app.repositories.hotel_repository import HotelRepository
 from app.repositories.avaliacao_repository import AvaliacaoRepository
+from app.repositories.hotel_repository import HotelRepository
 
 logger = logging.getLogger(__name__)
 

@@ -1,11 +1,11 @@
 import uuid
-from decimal import Decimal, ROUND_HALF_UP
-from datetime import date, timedelta
-from typing import List, Optional
+from datetime import timedelta
+from decimal import ROUND_HALF_UP, Decimal
+from typing import List
 
 from sqlalchemy.orm import Session
 
-from app.models.hotel import Quarto, ServicoAdicional, TarifaTemporada
+from app.models.hotel import ServicoAdicional, TarifaTemporada
 from app.repositories.hotel_repository import QuartoRepository
 from app.repositories.pricing_repository import (
     ServicoAdicionalRepository,
