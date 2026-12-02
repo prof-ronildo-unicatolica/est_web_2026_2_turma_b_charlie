@@ -1,0 +1,202 @@
+{
+  "info": {
+    "name": "Rede Hoteleira API — Estágio II (Charlie)",
+    "description": "Coleção completa para validação dos fluxos de Autenticação, Catálogo CQRS, Precificação, Reservas Assíncronas, Cancelamento (RFO10), Avaliações (RFO12) e Auditoria Admin (UC11).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "1. Saúde & Infra",
+      "item": [
+        {
+          "name": "Health Check (Postgres + MongoDB)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{base_url}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Autenticação",
+      "item": [
+        {
+          "name": "Registrar Hóspede",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Hóspede Postman\",\n  \"email\": \"postman@hotel.com\",\n  \"senha\": \"SenhaForte123\"\n}"
+            },
+            "url": "{{base_url}}/auth/register"
+          }
+        },
+        {
+          "name": "Login (Salva {{token}} automaticamente)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  pm.environment.set('token', data.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"postman@hotel.com\",\n  \"senha\": \"SenhaForte123\"\n}"
+            },
+            "url": "{{base_url}}/auth/login"
+          }
+        },
+        {
+          "name": "Meu Perfil (/auth/me)",
+          "request": { "method": "GET", "url": "{{base_url}}/auth/me" }
+        }
+      ]
+    },
+    {
+      "name": "3. Catálogo & Cotação",
+      "item": [
+        {
+          "name": "Buscar Hotéis (MongoDB)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{base_url}}/busca?adultos=2&limit=20&offset=0"
+          }
+        },
+        {
+          "name": "Detalhes do Hotel",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{base_url}}/hoteis/{{hotel_id}}"
+          }
+        },
+        {
+          "name": "Calcular Cotação",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quarto_id\": \"{{quarto_id}}\",\n  \"checkin\": \"2026-12-20\",\n  \"checkout\": \"2026-12-23\",\n  \"adultos\": 2,\n  \"criancas\": 0,\n  \"bebes\": 0,\n  \"early_checkin\": false,\n  \"late_checkout\": false,\n  \"tipo_tarifa\": \"reembolsavel\",\n  \"servicos_adicionais_ids\": []\n}"
+            },
+            "url": "{{base_url}}/cotacao"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Reservas & Cancelamento (RFO10)",
+      "item": [
+        {
+          "name": "Criar Reserva Assíncrona (202 / 503)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 202) {",
+                  "  pm.environment.set('reserva_id', pm.response.json().reserva_id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quarto_id\": \"{{quarto_id}}\",\n  \"checkin\": \"2026-12-20\",\n  \"checkout\": \"2026-12-23\",\n  \"adultos\": 2,\n  \"criancas\": 0,\n  \"bebes\": 0,\n  \"valor_total\": 900.0,\n  \"tipo_tarifa\": \"reembolsavel\"\n}"
+            },
+            "url": "{{base_url}}/reservas"
+          }
+        },
+        {
+          "name": "Listar Minhas Reservas",
+          "request": { "method": "GET", "url": "{{base_url}}/reservas?limit=20&offset=0" }
+        },
+        {
+          "name": "Preview de Cancelamento",
+          "request": { "method": "GET", "url": "{{base_url}}/reservas/{{reserva_id}}/cancelamento-preview" }
+        },
+        {
+          "name": "Cancelar Reserva",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"motivo\": \"Teste via Postman\"\n}" },
+            "url": "{{base_url}}/reservas/{{reserva_id}}/cancelar"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Avaliações (RFO12)",
+      "item": [
+        {
+          "name": "Enviar Avaliação",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reserva_id\": \"{{reserva_id}}\",\n  \"nota\": 5,\n  \"comentario\": \"Excelente estadia!\"\n}"
+            },
+            "url": "{{base_url}}/avaliacoes"
+          }
+        },
+        {
+          "name": "Resumo de Avaliações do Hotel",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{base_url}}/avaliacoes/hotel/{{hotel_id}}/resumo"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Admin & Auditoria (UC11)",
+      "item": [
+        {
+          "name": "Listar Tarifas de Temporada (Admin)",
+          "request": { "method": "GET", "url": "{{base_url}}/admin/tarifas-temporada?hotel_id={{hotel_id}}" }
+        },
+        {
+          "name": "Listar Serviços Adicionais (Admin)",
+          "request": { "method": "GET", "url": "{{base_url}}/admin/servicos-adicionais?hotel_id={{hotel_id}}" }
+        },
+        {
+          "name": "Consultar Trilha de Auditoria (MongoDB)",
+          "request": { "method": "GET", "url": "{{base_url}}/admin/auditoria?limit=20&offset=0" }
+        },
+        {
+          "name": "Rebuild Catálogo MongoDB (Admin)",
+          "request": { "method": "POST", "url": "{{base_url}}/admin/catalogo/rebuild" }
+        }
+      ]
+    }
+  ]
+}
