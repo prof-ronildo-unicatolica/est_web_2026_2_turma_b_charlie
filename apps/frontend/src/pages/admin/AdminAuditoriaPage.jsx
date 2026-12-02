@@ -167,7 +167,7 @@ export default function AdminAuditoriaPage() {
                     <td className="small">
                       <span className="fw-semibold text-dark">{log.cenario || log.mensagem || '—'}</span>
                       {log.motivo_usuario && (
-                        <div className="text-muted fst-italic">"Motivo: {log.motivo_usuario}"</div>
+                        <div className="text-muted fst-italic">&ldquo;Motivo: {log.motivo_usuario}&rdquo;</div>
                       )}
                     </td>
                     <td>

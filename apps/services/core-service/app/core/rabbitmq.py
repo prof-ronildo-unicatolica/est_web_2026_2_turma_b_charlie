@@ -1,6 +1,8 @@
 import json
 import logging
+
 import aio_pika
+
 from app.core.config import settings
 
 logger = logging.getLogger(__name__)

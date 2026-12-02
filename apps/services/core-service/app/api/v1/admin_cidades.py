@@ -6,7 +6,11 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_admin
 from app.core.database import get_db
 from app.models.usuario import Usuario
-from app.schemas.hotel import CidadeCreateSchema, CidadeResponseSchema, CidadeUpdateSchema
+from app.schemas.hotel import (
+    CidadeCreateSchema,
+    CidadeResponseSchema,
+    CidadeUpdateSchema,
+)
 from app.services.hotel_service import (
     CidadeJaExisteError,
     CidadeNaoEncontradaError,

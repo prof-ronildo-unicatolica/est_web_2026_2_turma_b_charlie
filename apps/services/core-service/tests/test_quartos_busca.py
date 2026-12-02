@@ -1,9 +1,9 @@
 import uuid
 
 from app.core.security import create_access_token, hash_password
-from app.repositories.usuario_repository import UsuarioRepository
 from app.models.hotel import Cidade, Hotel, Quarto
 from app.models.usuario import Usuario
+from app.repositories.usuario_repository import UsuarioRepository
 
 BASE_ADM = "/api/v1/admin"
 BASE_PUB = "/api/v1"
@@ -207,7 +207,7 @@ def test_listagem_quartos_paginada_para_admin(client, db_session):
 
     response = client.get(
         f"{BASE_ADM}/quartos?hotel_id={hotel.id}&limit=2&offset=1",
-        headers=_admin_header(),
+            headers=_admin_header(db_session),
     )
     data = response.json()
 

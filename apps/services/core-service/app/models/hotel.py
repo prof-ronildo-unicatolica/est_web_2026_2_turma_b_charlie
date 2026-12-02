@@ -1,13 +1,26 @@
 import uuid
-from datetime import date 
-from typing import List, Optional
+from datetime import date
+from typing import TYPE_CHECKING, List, Optional
 
-from sqlalchemy import Boolean, JSON, Column, ForeignKey, Integer, String, Table, Float, Text, Date
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Column,
+    Date,
+    Float,
+    ForeignKey,
+    Integer,
+    String,
+    Table,
+    Text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.tutorial import Base
 
+if TYPE_CHECKING:
+    from app.models.avaliacao import Avaliacao
 
 hotel_comodidade = Table(
     "hotel_comodidade",

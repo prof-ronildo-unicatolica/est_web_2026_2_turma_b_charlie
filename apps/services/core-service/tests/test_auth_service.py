@@ -1,4 +1,5 @@
 import pytest
+
 from app.schemas.usuario import UsuarioCreate
 from app.services.auth_service import (
     AuthService,

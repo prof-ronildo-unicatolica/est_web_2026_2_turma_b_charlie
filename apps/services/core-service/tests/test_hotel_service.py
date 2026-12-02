@@ -1,5 +1,6 @@
 import asyncio
 import uuid
+
 import pytest
 
 from app.services.hotel_service import (
@@ -10,9 +11,7 @@ from app.services.hotel_service import (
     ComodidadeJaExisteError,
     ComodidadeNaoEncontradaError,
     ComodidadeService,
-    HotelNaoEncontradoError,
     HotelService,
-    QuartoNaoEncontradoError,
     QuartoNumeroDuplicadoError,
     QuartoService,
 )
@@ -44,7 +43,7 @@ def test_cidade_service_duplicidade_lanca_erro(db_session):
 
 def test_cidade_service_atualizar_para_nome_existente_lanca_erro(db_session):
     service = CidadeService(db_session)
-    c1 = service.criar("Natal")
+    service.criar("Natal")
     c2 = service.criar("Mossoró")
     with pytest.raises(CidadeJaExisteError):
         service.atualizar(c2.id, {"nome": "Natal"})

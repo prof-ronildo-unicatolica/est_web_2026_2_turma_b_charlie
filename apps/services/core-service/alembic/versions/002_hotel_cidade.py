@@ -7,7 +7,9 @@ Create Date: 2026-08-24 10:00:00.000000
 """
 
 from typing import Sequence, Union
+
 import sqlalchemy as sa
+
 from alembic import op
 
 revision: str = "002"
