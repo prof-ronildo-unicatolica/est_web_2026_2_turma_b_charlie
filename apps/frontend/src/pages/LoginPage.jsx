@@ -1,34 +1,44 @@
 import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams  } from 'react-router-dom'
 import api from '../services/api'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState('')
+  const [carregando, setCarregando] = useState(false)
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const sessaoExpirada = searchParams.get('session_expired') === '1'
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setErro('')
+    setCarregando(true)
     try {
       const resp = await api.post('/auth/login', { email, senha })
       localStorage.setItem('access_token', resp.data.access_token)
 
-      // Busca dados do perfil logado
       const meResp = await api.get('/auth/me')
       localStorage.setItem('user_profile', JSON.stringify(meResp.data))
 
       navigate('/')
     } catch (err) {
       setErro(err.response?.data?.detail || 'Erro ao realizar login')
+    } finally {
+      setCarregando(false)
     }
   }
 
   return (
     <div className="container mt-5" style={{ maxWidth: '400px' }}>
-      <div className="card shadow-sm p-4">
-        <h3 className="mb-3 text-center">Entrar</h3>
+      <div className="card shadow-sm p-4 border-0">
+        <h3 className="mb-3 text-center fw-bold">Entrar</h3>
+        {sessaoExpirada && (
+          <div className="alert alert-warning small">
+            Sua sessão expirou ou requer autenticação. Faça login novamente.
+          </div>
+        )}
         {erro && <div className="alert alert-danger">{erro}</div>}
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
@@ -53,7 +63,9 @@ export default function LoginPage() {
               required
             />
           </div>
-          <button type="submit" className="btn btn-primary w-100">Acessar</button>
+          <button type="submit" className="btn btn-primary w-100" disabled={carregando}>
+            {carregando ? 'Entrando...' : 'Acessar'}
+          </button>
         </form>
         <p className="mt-3 text-center small">
           Não tem conta? <Link to="/register">Cadastre-se aqui</Link>
