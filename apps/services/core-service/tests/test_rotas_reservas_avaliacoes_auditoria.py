@@ -2,7 +2,6 @@ import uuid
 from datetime import date, timedelta
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import pytest
 
 from app.core.security import create_access_token
 from app.models.hotel import Cidade, Hotel, Quarto
