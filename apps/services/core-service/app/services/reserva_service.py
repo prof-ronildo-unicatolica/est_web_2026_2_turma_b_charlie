@@ -1,5 +1,5 @@
 import uuid
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import List
 
@@ -37,6 +37,10 @@ class CapacidadeExcedidaError(ReservaServiceError):
 
 class RecursoNaoEncontradoError(ReservaServiceError):
     pass
+
+
+MAX_DIARIAS_RESERVA = 90
+MAX_BEBES_POR_QUARTO = 2
 
 
 class ReservaService:
@@ -113,6 +117,9 @@ class ReservaService:
         def arredondar(valor):
             return valor.quantize(centavo, rounding=ROUND_HALF_UP)
 
+        if req.checkin < date.today():
+                raise DatasInvalidasError("A data de check-in não pode ser anterior à data de hoje.")
+
         if req.checkout <= req.checkin:
             raise DatasInvalidasError(
                 "Data de checkout deve ser posterior à data de checkin."
@@ -136,7 +143,12 @@ class ReservaService:
                 f"Solicitado: {req.criancas}."
             )
 
+        if req.bebes > MAX_BEBES_POR_QUARTO:
+            raise CapacidadeExcedidaError(f"O máximo é de {MAX_BEBES_POR_QUARTO} bebês por quarto.")
         num_diarias = (req.checkout - req.checkin).days
+        if num_diarias > MAX_DIARIAS_RESERVA:
+            raise DatasInvalidasError(f"O período máximo permitido por reserva é de {MAX_DIARIAS_RESERVA} diárias.")
+
         preco_base = Decimal(str(quarto.preco_diaria))
 
         tarifas = self.tarifa_repo.list_by_hotel(
@@ -248,6 +260,10 @@ class ReservaService:
             subtotal_estadia - desconto_nao_reembolsavel + total_servicos
         )
 
+        mensagem_bebes = None
+        if req.bebes > 0:
+            mensagem_bebes = "Bebês de 0 a 5 anos: berço incluso, sem custo adicional."
+
         return CotacaoResponseSchema(
             quarto_id=quarto.id,
             quarto_tipo=quarto.tipo,
@@ -263,6 +279,8 @@ class ReservaService:
             subtotal_diarias=float(subtotal_diarias),
             adicional_criancas=float(adicional_criancas),
             valor_bebes=float(zero),
+            bercos_inclusos=req.bebes,
+            mensagem_isencao_bebes=mensagem_bebes,
             taxa_early_checkin=float(taxa_early),
             taxa_late_checkout=float(taxa_late),
             subtotal_estadia=float(subtotal_estadia),
