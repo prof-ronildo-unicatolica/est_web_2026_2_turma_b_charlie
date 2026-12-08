@@ -1,6 +1,6 @@
 import uuid
 from datetime import date, datetime
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Literal, Optional
 
 from pydantic import (
     AliasChoices,
@@ -46,9 +46,9 @@ class ReservaCreateSchema(BaseModel):
     checkout: date
     adultos: int = Field(default=1, ge=1, description="Mínimo 1 adulto")
     criancas: int = Field(default=0, ge=0)
-    bebes: int = Field(default=0, ge=0)
+   bebes: int = Field(default=0, ge=0, le=2, description="Máximo 2 bebês com berço gratuito")
     valor_total: float = Field(..., gt=0)
-    tipo_tarifa: str = Field(
+    tipo_tarifa: Literal["reembolsavel", "nao_reembolsavel"] = Field(
         default="reembolsavel",
         description="'reembolsavel' ou 'nao_reembolsavel'",
     )

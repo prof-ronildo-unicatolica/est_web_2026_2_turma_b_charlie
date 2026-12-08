@@ -1,6 +1,6 @@
 import uuid
 from datetime import date
-from typing import List, Optional
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -65,10 +65,10 @@ class CotacaoRequestSchema(BaseModel):
     checkout: date
     adultos: int = Field(default=1, ge=1, description="Mínimo 1 adulto")
     criancas: int = Field(default=0, ge=0, description="Idade 6 a 12 anos (50% diária base)")
-    bebes: int = Field(default=0, ge=0, description="Idade 0 a 5 anos (Grátis)")
+    bebes: int = Field(default=0, ge=0, le=2, description="Idade 0 a 5 anos (Grátis, até 2 berços por quarto)")
     early_checkin: bool = Field(default=False, description="+30% de 1 diária base")
     late_checkout: bool = Field(default=False, description="+30% de 1 diária base")
-    tipo_tarifa: str = Field(default="reembolsavel", description="'reembolsavel' ou 'nao_reembolsavel' (-10% desconto)")
+    tipo_tarifa: Literal["reembolsavel", "nao_reembolsavel"] = Field(default="reembolsavel", description="'reembolsavel' ou 'nao_reembolsavel' (-10% desconto)")
     servicos_adicionais_ids: List[uuid.UUID] = Field(default_factory=list)
 
 
@@ -104,6 +104,8 @@ class CotacaoResponseSchema(BaseModel):
     subtotal_diarias: float
     adicional_criancas: float
     valor_bebes: float = 0.0
+    bercos_inclusos: int = 0
+    mensagem_isencao_bebes: Optional[str] = None
     taxa_early_checkin: float
     taxa_late_checkout: float
     subtotal_estadia: float
