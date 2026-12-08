@@ -1,6 +1,7 @@
 import uuid
 from datetime import date
 from decimal import Decimal
+from unittest.mock import patch
 
 import pytest
 
@@ -18,6 +19,20 @@ from app.services.reserva_service import (
     RecursoNaoEncontradoError,
     ReservaService,
 )
+
+
+class _DataFixa(date):
+    """Fixa o 'hoje' em 01/09/2026 para os testes com datas de 2026."""
+
+    @classmethod
+    def today(cls):
+        return date(2026, 9, 1)
+
+
+@pytest.fixture(autouse=True)
+def _congela_hoje():
+    with patch("app.services.reserva_service.date", _DataFixa):
+        yield
 
 
 @pytest.fixture

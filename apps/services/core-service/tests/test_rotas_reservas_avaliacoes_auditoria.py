@@ -2,8 +2,6 @@ import uuid
 from datetime import date, timedelta
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import pytest
-
 from app.core.security import create_access_token
 from app.models.hotel import Cidade, Hotel, Quarto
 from app.models.reserva import Reserva
@@ -120,10 +118,6 @@ def test_criar_reserva_publica_evento_e_retorna_202(mock_publish, client, db_ses
 
 
 @patch("app.api.v1.reservas.publish_event", new_callable=AsyncMock, return_value=False)
-@pytest.mark.xfail(
-    strict=True,
-    reason="O endpoint ainda retorna 202 quando publish_event retorna False.",
-)
 def test_criar_reserva_com_broker_indisponivel_retorna_503(
     mock_publish, client, db_session
 ):
