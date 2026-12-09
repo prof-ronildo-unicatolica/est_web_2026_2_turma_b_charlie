@@ -124,6 +124,12 @@ async def criar_reserva(
             detail="A data de check-out deve ser obrigatoriamente posterior à data de check-in.",
         )
 
+    if (payload.checkout - payload.checkin).days > 90:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="O período máximo permitido por reserva é de 90 diárias.",
+        )
+
     quarto = db.query(Quarto).filter(Quarto.id == payload.quarto_id).first()
     if not quarto:
         raise HTTPException(
@@ -153,6 +159,12 @@ async def criar_reserva(
                 f"Capacidade excedida: Este quarto acomoda no máximo {quarto.max_criancas} criança(s). "
                 f"Solicitado: {payload.criancas}."
             ),
+        )
+
+    if payload.bebes > 2:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Capacidade excedida: Cada quarto comporta no máximo 2 bebê(s) em berço gratuito.",
         )
 
     repo = ReservaRepository(db)
